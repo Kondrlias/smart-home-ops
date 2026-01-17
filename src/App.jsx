@@ -1,40 +1,42 @@
-import { useCallback,useMemo, useEffect, useState } from "react";
-import { createSensors, tickSensors } from "./sim";
-import SensorGrid from "./SensorGrid";
+import { useCallback, useEffect, useMemo, useState } from "react"
+import SensorGrid from "./SensorGrid"
+import { createSensors, tickSensors } from "./sim"
 
 
 export default function App() {
-  console.log("----App----");
-  
-  const [sensors, setSensors] = useState(() => createSensors(10));
-  const [room, setRoom] = useState("all");
-  const [type, setType] = useState("all");
-  const [pinned, setPinned] = useState(() => new Set());
-  const [co2Limit, setCo2Limit] = useState(900);
-  const [tickMs, setTickMs] = useState(800);
+  console.log("----App----")
+
+  const [sensors, setSensors] = useState(() => createSensors(10))
+  const [room, setRoom] = useState("all")
+  const [type, setType] = useState("all")
+  const [pinned, setPinned] = useState(() => new Set())
+  const [co2Limit, setCo2Limit] = useState(900)
+  const [tickMs, setTickMs] = useState(800)
 
   useEffect(() => {
     const id = setInterval(() => {
-      setSensors((prev) => tickSensors(prev));
-    }, tickMs);
-    return () => clearInterval(id);
-  }, [tickMs]);
+      setSensors((prev) => tickSensors(prev))
+    }, tickMs)
+    return () => clearInterval(id)
+  }, [tickMs])
 
 
-  const visibleSensors = sensors
-    .filter((s) => (room === "all" ? true : s.room === room))
-    .filter((s) => (type === "all" ? true : s.type === type))
-    .sort((a, b) => (pinned.has(b.id) ? 1 : 0) - (pinned.has(a.id) ? 1 : 0)) 
+  const visibleSensors = useMemo(()=>{
+    return sensors
+      .filter((s) => (room === "all" ? true : s.room === room))
+      .filter((s) => (type === "all" ? true : s.type === type))
+      .sort((a, b) => (pinned.has(b.id) ? 1 : 0) - (pinned.has(a.id) ? 1 : 0))
+  }, [sensors])
 
-  const rooms = Array.from(new Set(sensors.map((s) => s.room)));
+  const rooms = Array.from(new Set(sensors.map((s) => s.room)))
 
-  const onTogglePin = (id) => {
+  const onTogglePin = useCallback((id) => {
     setPinned((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  }
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  }, [])
 
   return (
     <div style={styles.page}>
@@ -103,7 +105,7 @@ export default function App() {
         />
       </main>
     </div>
-  );
+  )
 }
 
 const styles = {
@@ -116,4 +118,4 @@ const styles = {
   select: { padding: 8, borderRadius: 10, border: "1px solid #ddd" },
   range: { width: "100%" },
   main: { display: "grid", gridTemplateColumns: "1fr 360px", gap: 14, marginTop: 14 },
-};
+}

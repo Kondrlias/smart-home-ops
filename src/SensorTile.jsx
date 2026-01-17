@@ -1,4 +1,6 @@
+import { memo } from 'react'
 import { renderBadge, formatValue } from "./format";
+
 
 function SensorTile({ sensor, pinned, onTogglePin }) {
   console.log('----SensorTile----');
@@ -40,4 +42,4 @@ const styles = {
 };
 
 
-export default SensorTile
+export default memo(SensorTile)
